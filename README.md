@@ -638,6 +638,7 @@ $options = new TranslateOptions([
     'contentType' => "text/plain",                            // Content type (text/plain, text/html, etc.)
     'timeoutInMillis' => 10000,                               // Request timeout in milliseconds
     'sourceHint' => "en",                                     // Hint for source language detection
+    'strictLanguages' => null,                                // Require exact language variants
     'noTrace' => false,                                       // Disable request tracing
     'verbose' => false,                                       // Enable verbose response
 ]);

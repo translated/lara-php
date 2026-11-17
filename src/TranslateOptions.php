@@ -5,6 +5,7 @@ namespace Lara;
 class TranslateOptions
 {
     private $sourceHint = null;
+    private $strictLanguages = null;
     private $adaptTo = null;
     private $instructions = null;
     private $glossaries = null;
@@ -30,6 +31,8 @@ class TranslateOptions
 
     public function __construct($options = [])
     {
+        if (isset($options['strictLanguages']))
+            $this->setStrictLanguages($options['strictLanguages']);
         if (isset($options['sourceHint']))
             $this->setSourceHint($options['sourceHint']);
         if (isset($options['adaptTo']))
@@ -77,6 +80,24 @@ class TranslateOptions
         if (isset($options['styleguideExplanationLanguage']))
             $this->setStyleguideExplanationLanguage($options['styleguideExplanationLanguage']);
 
+    }
+
+    /**
+     * If true, require support for exact source and target language variants (e.g. en-AU);
+     * otherwise, base language support (e.g. en) is sufficient.
+     * @param $strictLanguages bool|null
+     */
+    public function setStrictLanguages($strictLanguages)
+    {
+        $this->strictLanguages = $strictLanguages;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function isStrictLanguages()
+    {
+        return $this->strictLanguages;
     }
 
     /**

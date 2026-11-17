@@ -113,6 +113,7 @@ class Translator
         if ($source) $data["source"] = $source;
 
         if ($options) {
+            if ($options->isStrictLanguages() !== null) $data["strict_languages"] = $options->isStrictLanguages();
             if ($options->getSourceHint() !== null) $data["source_hint"] = $options->getSourceHint();
             if ($options->getContentType() !== null) $data["content_type"] = $options->getContentType();
             if ($options->isMultiline() !== null) $data["multiline"] = $options->isMultiline();
