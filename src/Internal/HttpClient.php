@@ -307,6 +307,21 @@ class HttpClient
     }
 
     /**
+     * Encodes a request body without silently sending an empty body on failure.
+     * @param mixed $body Request body data
+     * @return string
+     * @throws LaraException
+     */
+    private function encodeJson($body)
+    {
+        $encoded = json_encode($body);
+        if ($encoded === false) {
+            throw new LaraException('Unable to encode request body as JSON: ' . json_last_error_msg());
+        }
+        return $encoded;
+    }
+
+    /**
      * Makes an authenticated streaming HTTP request with real-time callback execution
      * @param string $method HTTP method
      * @param string $path Request path
@@ -350,7 +365,7 @@ class HttpClient
                 $requestHeaders["Content-Type"] = "application/json";
                 // Encode an empty body as a JSON object ({}) rather than an array ([]),
                 // since request payloads are always JSON objects.
-                $requestBody = json_encode(empty($body) ? new \stdClass() : $body);
+                $requestBody = $this->encodeJson(empty($body) ? new \stdClass() : $body);
             }
         }
 
@@ -526,7 +541,7 @@ class HttpClient
                 $requestHeaders["Content-Type"] = "application/json";
                 // Encode an empty body as a JSON object ({}) rather than an array ([]),
                 // since request payloads are always JSON objects.
-                $requestBody = json_encode(empty($body) ? new \stdClass() : $body);
+                $requestBody = $this->encodeJson(empty($body) ? new \stdClass() : $body);
             }
         }
 
@@ -749,7 +764,7 @@ class HttpClient
         $contentType = 'application/json';
 
         $body = ['id' => $this->accessKey->getId()];
-        $bodyString = json_encode($body);
+        $bodyString = $this->encodeJson($body);
         $contentMD5 = base64_encode(md5($bodyString, true));
 
         $challenge = $this->computeSignature(
