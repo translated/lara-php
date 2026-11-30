@@ -31,7 +31,7 @@ class TextResult implements \JsonSerializable
             $styleguideResults = StyleguideResults::fromResponse($response["styleguide_results"]);
         }
 
-        return new TextResult(
+        return new static(
             $response["content_type"],
             $response["source_language"],
             $translation,

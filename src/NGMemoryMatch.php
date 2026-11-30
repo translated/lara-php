@@ -2,7 +2,7 @@
 
 namespace Lara;
 
-class NGMemoryMatch
+class NGMemoryMatch implements \JsonSerializable
 {
 
     /**
@@ -84,5 +84,11 @@ class NGMemoryMatch
     public function getScore()
     {
         return $this->score;
+    }
+
+    #[\ReturnTypeWillChange]
+    public function jsonSerialize()
+    {
+        return get_object_vars($this);
     }
 }

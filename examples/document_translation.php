@@ -9,6 +9,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
  * - Basic document translation
  * - Advanced options with memories and glossaries
  * - Step-by-step document translation with status monitoring
+ * - Document translation with a styleguide and its change report
  */
 
 use Lara\LaraCredentials;
@@ -118,6 +119,42 @@ function main() {
         echo "✅ Step-by-step translation completed\n";
     } catch (LaraException $e) {
         echo "Error in step-by-step process: " . $e->getMessage() . "\n";
+    }
+
+    // Example 4: Document translation with a styleguide and its report
+    $styleguideId = getenv('LARA_STYLEGUIDE_ID');
+    if ($styleguideId === false || $styleguideId === '') {
+        echo "Set LARA_STYLEGUIDE_ID to run the styleguide example.\n";
+        return;
+    }
+
+    echo "=== Document Translation with a Styleguide ===\n";
+    try {
+        $options = new DocumentUploadOptions([
+            'styleguideId' => $styleguideId,
+            'styleguideExplanationLanguage' => 'en',
+        ]);
+        $document = $lara->documents->upload($sampleFilePath, $sourceLang, $targetLang, $options);
+        $deadline = time() + 900;
+        while ($document->getStatus() !== 'translated') {
+            if (in_array($document->getStatus(), ['error', 'paused'], true) || time() >= $deadline) {
+                echo 'Document stopped at ', $document->getStatus(), PHP_EOL;
+                return;
+            }
+            sleep(2);
+            $document = $lara->documents->status($document->getId());
+        }
+
+        foreach ($lara->documents->getStyleguideReport($document->getId()) as $index => $segment) {
+            $results = $segment->getStyleguideResults();
+            if ($results === null) continue;
+            foreach ($results->getChanges() as $change) {
+                printf("Segment %d: %s -> %s (%s)\n", $index, $change->getOriginalTranslation(),
+                    $change->getRefinedTranslation(), $change->getExplanation());
+            }
+        }
+    } catch (LaraException $e) {
+        echo 'Error in styleguide translation: ', $e->getMessage(), PHP_EOL;
     }
 }
 

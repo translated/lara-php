@@ -7,6 +7,8 @@ class DocumentUploadOptions
     private $adaptTo = null;
     private $noTrace = null;
     private $glossaries = null;
+    private $styleguideId = null;
+    private $styleguideExplanationLanguage = null;
     private $style = null;
     private $password = null;
     private $extractionParameters = null;
@@ -19,6 +21,10 @@ class DocumentUploadOptions
             $this->setNoTrace($options['noTrace']);
         if (isset($options['glossaries']))
             $this->setGlossaries($options['glossaries']);
+        if (isset($options['styleguideId']))
+            $this->setStyleguideId($options['styleguideId']);
+        if (isset($options['styleguideExplanationLanguage']))
+            $this->setStyleguideExplanationLanguage($options['styleguideExplanationLanguage']);
         if (isset($options['style']))
             $this->setStyle($options['style']);
         if (isset($options['password']))
@@ -73,6 +79,26 @@ class DocumentUploadOptions
     public function getGlossaries()
     {
         return $this->glossaries;
+    }
+
+    public function setStyleguideId($styleguideId)
+    {
+        $this->styleguideId = $styleguideId;
+    }
+
+    public function getStyleguideId()
+    {
+        return $this->styleguideId;
+    }
+
+    public function setStyleguideExplanationLanguage($styleguideExplanationLanguage)
+    {
+        $this->styleguideExplanationLanguage = $styleguideExplanationLanguage;
+    }
+
+    public function getStyleguideExplanationLanguage()
+    {
+        return $this->styleguideExplanationLanguage;
     }
 
     /**
@@ -133,6 +159,12 @@ class DocumentUploadOptions
         }
         if ($this->glossaries) {
             $params['glossaries'] = $this->glossaries;
+        }
+        if ($this->styleguideId !== null) {
+            $params['styleguide_id'] = $this->styleguideId;
+        }
+        if ($this->styleguideExplanationLanguage !== null) {
+            $params['styleguide_explanation_language'] = $this->styleguideExplanationLanguage;
         }
         if ($this->style) {
             $params['style'] = $this->style;

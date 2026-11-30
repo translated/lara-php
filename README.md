@@ -88,6 +88,7 @@ php text_translation.php
   - Basic document translation
   - Advanced options with memories and glossaries
   - Step-by-step translation with status monitoring
+  - Document translation with a styleguide and its change report
 
 ```bash
 cd examples
@@ -322,6 +323,32 @@ $status = $lara->documents->status($document->getId());
 $downloadOptions = new DocumentDownloadOptions();
 
 $fileStream = $lara->documents->download($document->getId(), $downloadOptions);
+```
+
+#### Document styleguides
+
+Pass a styleguide ID when uploading or translating a document. The optional explanation language controls the language used to describe edits. To try this with the document translation example, set `LARA_STYLEGUIDE_ID` to your styleguide ID.
+
+```php
+$options = new \Lara\DocumentUploadOptions([
+    'styleguideId' => $styleguideId,
+    'styleguideExplanationLanguage' => 'en',
+]);
+$document = $lara->documents->upload('hello.txt', 'en', 'it', $options);
+```
+
+Once the document is translated, use the report method with just the document ID to retrieve changes by segment index. Enable verbose mode to include available memory and glossary matches for each translation block.
+
+```php
+$report = $lara->documents->getStyleguideReport($document->getId(), true);
+foreach ($report as $index => $segment) {
+    $results = $segment->getStyleguideResults();
+    if ($results === null) continue;
+    foreach ($results->getChanges() as $change) {
+        printf("%s -> %s (%s)\n", $change->getOriginalTranslation(),
+            $change->getRefinedTranslation(), $change->getExplanation());
+    }
+}
 ```
 
 ### 🖼️ Image Translation

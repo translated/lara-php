@@ -19,7 +19,8 @@ class Document
             $response['updated_at'],
             isset($response['translated_chars']) ? $response['translated_chars'] : null,
             isset($response['total_chars']) ? $response['total_chars'] : null,
-            isset($response['error_reason']) ? $response['error_reason'] : null
+            isset($response['error_reason']) ? $response['error_reason'] : null,
+            isset($response['options']) ? $response['options'] : null
         );
     }
 
@@ -33,8 +34,9 @@ class Document
     private $translatedChars;
     private $totalChars;
     private $errorReason;
+    private $options;
 
-    public function __construct($id, $status, $source, $target, $filename, $createdAt, $updatedAt, $translatedChars, $totalChars, $errorReason) {
+    public function __construct($id, $status, $source, $target, $filename, $createdAt, $updatedAt, $translatedChars, $totalChars, $errorReason, $options = null) {
         $this->id = $id;
         $this->status = $status;
         $this->source = $source;
@@ -45,6 +47,12 @@ class Document
         $this->translatedChars = $translatedChars;
         $this->totalChars = $totalChars;
         $this->errorReason = $errorReason;
+        $this->options = $options;
+    }
+
+    public function getOptions()
+    {
+        return $this->options;
     }
 
     /**

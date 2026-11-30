@@ -2,7 +2,7 @@
 
 namespace Lara;
 
-class NGGlossaryMatch
+class NGGlossaryMatch implements \JsonSerializable
 {
 
     /**
@@ -64,4 +64,9 @@ class NGGlossaryMatch
         return $this->translation;
     }
 
+    #[\ReturnTypeWillChange]
+    public function jsonSerialize()
+    {
+        return get_object_vars($this);
+    }
 }

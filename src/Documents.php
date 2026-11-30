@@ -47,8 +47,10 @@ class Documents
         $headers = [];
 
         if ($options) {
-            foreach (array_filter($options->toParams()) as $key => $value) {
-                $data[$key] = $value;
+            foreach ($options->toParams() as $key => $value) {
+                if ($value || ($key === 'styleguide_id' && $value !== null)) {
+                    $data[$key] = $value;
+                }
             }
 
             if ($options->isNoTrace()) {
@@ -67,6 +69,14 @@ class Documents
     public function status($documentId)
     {
         return Document::fromResponse($this->client->get("/v2/documents/$documentId"));
+    }
+
+    /** @return DocumentStyleguideSegment[] */
+    public function getStyleguideReport($documentId, $verbose = false)
+    {
+        $params = $verbose ? ['verbose' => 'true'] : null;
+        $report = $this->client->get("/v2/documents/$documentId/styleguide-report", $params);
+        return array_map([DocumentStyleguideSegment::class, 'fromResponse'], $report);
     }
 
     /**
@@ -103,6 +113,8 @@ class Documents
     {
         $documentUploadOptions = new DocumentUploadOptions();
         if ($options !== null) {
+            $documentUploadOptions->setStyleguideId($options->getStyleguideId());
+            $documentUploadOptions->setStyleguideExplanationLanguage($options->getStyleguideExplanationLanguage());
             if ($options->getAdaptTo())
                 $documentUploadOptions->setAdaptTo($options->getAdaptTo());
             if ($options->isNoTrace())

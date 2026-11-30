@@ -10,7 +10,7 @@ class TextBlock implements \JsonSerializable
      */
     public static function fromResponse($response)
     {
-        return new TextBlock($response["text"], !!$response["translatable"]);
+        return new TextBlock($response["text"], isset($response["translatable"]) ? (bool) $response["translatable"] : true);
     }
 
     private $text;
