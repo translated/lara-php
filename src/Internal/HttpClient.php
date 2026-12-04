@@ -13,6 +13,8 @@ use Lara\Version;
 
 class HttpClient
 {
+    const DEFAULT_CONNECT_TIMEOUT_SECONDS = 3;
+
     private $baseUrl;
     private $accessKey;
     private $authToken;
@@ -21,7 +23,7 @@ class HttpClient
     private $curl;
 
     /**
-     * @var int Timeout in seconds
+     * @var int|null Explicit transfer timeout in seconds
      */
     private $timeout;
     /**
@@ -35,7 +37,7 @@ class HttpClient
      * @param AccessKey|AuthToken|null $auth Authentication method
      * @throws LaraException
      */
-    public function __construct($baseUrl, $auth = null, $connectTimeout = 3, $timeout = 30)
+    public function __construct($baseUrl, $auth = null, $connectTimeout = self::DEFAULT_CONNECT_TIMEOUT_SECONDS, $timeout = null)
     {
         while (substr($baseUrl, -1) == '/') {
             $baseUrl = substr($baseUrl, 0, -1);
@@ -165,6 +167,12 @@ class HttpClient
     public function post($path, $body = null, $files = null, $headers = null)
     {
         return $this->authenticatedRequest('POST', $path, $body, $files, $headers);
+    }
+
+    /** Sends a JSON array, including an empty batch. */
+    public function postList($path, array $body)
+    {
+        return $this->authenticatedRequest('POST', $path, $body, null, null, false, false, false, true);
     }
 
     /**
@@ -306,15 +314,36 @@ class HttpClient
         ];
     }
 
+    private function requestTimeoutSeconds($path, $body, $listBody = false)
+    {
+        if ($this->timeout !== null) {
+            return $this->timeout;
+        }
+
+        $endpoint = explode('?', $path, 2)[0];
+        if ($endpoint === '/v2/evaluate') {
+            return $listBody ? 0 : 45 * 60;
+        }
+        if ($endpoint === '/v2/translate' && isset($body['reasoning'])
+            && ($body['reasoning'] === true || $body['reasoning'] === 'think pro')) {
+            $timeout = 32 * 60;
+            if (isset($body['timeout']) && is_int($body['timeout'])) {
+                $timeout = max($timeout, (int) ceil($body['timeout'] / 1000) + 30);
+            }
+            return $timeout;
+        }
+        return 30;
+    }
+
     /**
      * Encodes a request body without silently sending an empty body on failure.
      * @param mixed $body Request body data
      * @return string
      * @throws LaraException
      */
-    private function encodeJson($body)
+    private function encodeJson($body, $flags = 0)
     {
-        $encoded = json_encode($body);
+        $encoded = json_encode($body, $flags);
         if ($encoded === false) {
             throw new LaraException('Unable to encode request body as JSON: ' . json_last_error_msg());
         }
@@ -421,7 +450,7 @@ class HttpClient
                 return ($value === '' || $value === null) ? "$key;" : "$key: $value";
             }, array_keys($requestHeaders), $requestHeaders),
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
-            CURLOPT_TIMEOUT => $this->timeout
+            CURLOPT_TIMEOUT => $this->requestTimeoutSeconds($path, $body)
         ];
 
         $httpMethod = strtoupper($method);
@@ -503,12 +532,13 @@ class HttpClient
      * @param bool $isRetry Whether this is a retry after token refresh
      * @param bool $returnStream Whether to return a stream instead of parsed response
      * @param bool $withResponseHeaders Whether to include response headers alongside the JSON body
+     * @param bool $listBody Whether to encode an empty body as a JSON array
      * @return mixed Response data or stream resource
      * @throws LaraException
      * @throws LaraTimeoutException
      * @throws LaraApiException
      */
-    private function authenticatedRequest($method, $path, $body = null, $files = null, $headers = null, $isRetry = false, $returnStream = false, $withResponseHeaders = false)
+    private function authenticatedRequest($method, $path, $body = null, $files = null, $headers = null, $isRetry = false, $returnStream = false, $withResponseHeaders = false, $listBody = false)
     {
         $requestContext = $this->prepareAuthenticatedRequest($path, $body, $headers);
         $path = $requestContext['path'];
@@ -539,9 +569,8 @@ class HttpClient
         if (!$files) {
             if ($body !== null) {
                 $requestHeaders["Content-Type"] = "application/json";
-                // Encode an empty body as a JSON object ({}) rather than an array ([]),
-                // since request payloads are always JSON objects.
-                $requestBody = $this->encodeJson(empty($body) ? new \stdClass() : $body);
+                $flags = explode('?', $path, 2)[0] === '/v2/evaluate' ? JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES : 0;
+                $requestBody = $this->encodeJson(empty($body) && !$listBody ? new \stdClass() : $body, $flags);
             }
         }
 
@@ -559,7 +588,7 @@ class HttpClient
                 return ($value === '' || $value === null) ? "$key;" : "$key: $value";
             }, array_keys($requestHeaders), $requestHeaders),
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
-            CURLOPT_TIMEOUT => $this->timeout
+            CURLOPT_TIMEOUT => $this->requestTimeoutSeconds($path, $body, $listBody)
         ];
 
         $responseHeaders = [];
@@ -644,7 +673,7 @@ class HttpClient
 
             if ($errorMessage === 'jwt expired') {
                 $this->authToken->clearToken();
-                return $this->authenticatedRequest($method, $path, $body, $files, $headers, true, $returnStream, $withResponseHeaders);
+                return $this->authenticatedRequest($method, $path, $body, $files, $headers, true, $returnStream, $withResponseHeaders, $listBody);
             }
         }
 
@@ -861,7 +890,7 @@ class HttpClient
             }, array_keys($headers), $headers),
             CURLOPT_HEADERFUNCTION => $headerCallback,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
-            CURLOPT_TIMEOUT => $this->timeout
+            CURLOPT_TIMEOUT => $this->requestTimeoutSeconds($path, $body)
         ];
 
         if ($body !== null) {

@@ -209,6 +209,17 @@ $options = new TranslateOptions([
 $result = $lara->translate("Hello", "en-US", "fr-FR", $options);
 ```
 
+#### HTTP timeouts
+
+A `Translator` instance allows 30 seconds for ordinary Lara API requests, 32 minutes for reasoning translations, and 45 minutes for a single-source evaluation request. Batch evaluations, including one-element arrays, have no total HTTP timeout by default. The connection timeout is 3 seconds. For reasoning translations with an explicit `timeoutInMillis`, the HTTP timeout is at least the server deadline rounded up to seconds plus 30 seconds.
+
+Set `httpTimeoutSeconds` on `TranslatorOptions` to override the total HTTP timeout for that client, including batch evaluations. The override takes precedence even if it is shorter than the server deadline. Use `0` to disable the total timeout, or `null` to restore the defaults.
+
+```php
+$options = new \Lara\TranslatorOptions(['httpTimeoutSeconds' => 3600]);
+$translator = new \Lara\Translator($credentials, $options);
+```
+
 #### Reasoning Effort
 
 Set `reasoningEffort` to `low`, `medium`, or `high` to control translation reasoning effort.

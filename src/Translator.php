@@ -49,7 +49,10 @@ class Translator
         $serverUrl = $options ? $options->getServerUrl() : null;
         $serverUrl = $serverUrl ?: 'https://api.laratranslate.com';
 
-        $this->client = new Internal\HttpClient($serverUrl, $auth);
+        $this->client = new Internal\HttpClient(
+            $serverUrl, $auth, Internal\HttpClient::DEFAULT_CONNECT_TIMEOUT_SECONDS,
+            $options ? $options->getHttpTimeoutSeconds() : null
+        );
 
         $sessionId = $options ? $options->getSessionId() : null;
         if ($sessionId !== null) {
@@ -85,6 +88,30 @@ class Translator
         $result = curl_exec($ch);
         curl_close($ch);
         return $result;
+    }
+
+    /**
+     * Evaluate named translations. A batch also returns a benchmark summary.
+     * @param EvaluateSource|EvaluateSource[] $source
+     * @param 'low'|'medium'|'high'|null $reasoningEffort Request-wide effort. Omit for the API default of "high".
+     * @return EvaluateResponse
+     * @throws LaraException
+     */
+    public function evaluate($source, $reasoningEffort = null)
+    {
+        $path = '/v2/evaluate';
+        if ($reasoningEffort !== null) {
+            $path .= '?' . http_build_query(['reasoning_effort' => $reasoningEffort]);
+        }
+        if (is_array($source)) {
+            $body = array_map(function (EvaluateSource $item) {
+                return $item->toParams();
+            }, array_values($source));
+            $response = $this->client->postList($path, $body);
+        } else {
+            $response = $this->client->post($path, $source->toParams());
+        }
+        return EvaluateResponse::fromResponse($response);
     }
 
     /**
