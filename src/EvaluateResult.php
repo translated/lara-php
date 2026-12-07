@@ -9,7 +9,7 @@ class EvaluateResult implements \JsonSerializable
     private $sourceLanguage;
     private $targetLanguage;
     private $status;
-    private $models;
+    private $translations;
     private $explanation;
 
     public static function fromResponse($response)
@@ -20,8 +20,8 @@ class EvaluateResult implements \JsonSerializable
         $result->sourceLanguage = $response['source_language'];
         $result->targetLanguage = $response['target_language'];
         $result->status = $response['status'];
-        if (isset($response['models'])) {
-            $result->models = $response['models'];
+        if (isset($response['translations'])) {
+            $result->translations = $response['translations'];
         }
         if (isset($response['explanation'])) {
             $result->explanation = $response['explanation'];
@@ -60,9 +60,9 @@ class EvaluateResult implements \JsonSerializable
     }
 
     /** @return EvaluateModels|null Model names mapped to arrays containing translation and verdict. */
-    public function getModels()
+    public function getTranslations()
     {
-        return $this->models === null ? null : new EvaluateModels($this->models);
+        return $this->translations === null ? null : new EvaluateModels($this->translations);
     }
 
     /** @return string|null */
@@ -75,8 +75,8 @@ class EvaluateResult implements \JsonSerializable
     public function jsonSerialize()
     {
         $fields = get_object_vars($this);
-        if (isset($fields['models'])) {
-            $fields['models'] = (object) $fields['models'];
+        if (isset($fields['translations'])) {
+            $fields['translations'] = (object) $fields['translations'];
         }
         return $fields;
     }

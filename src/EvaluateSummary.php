@@ -6,14 +6,14 @@ class EvaluateSummary implements \JsonSerializable
 {
     private $totalSources;
     private $completedSources;
-    private $models;
+    private $translations;
 
     public static function fromResponse($response)
     {
         $result = new self();
         $result->totalSources = $response['total_sources'];
         $result->completedSources = $response['completed_sources'];
-        $result->models = array_map([EvaluateRates::class, 'fromResponse'], $response['models']);
+        $result->translations = array_map([EvaluateRates::class, 'fromResponse'], $response['translations']);
         return $result;
     }
 
@@ -30,17 +30,17 @@ class EvaluateSummary implements \JsonSerializable
     }
 
     /** @return EvaluateModels Model names mapped to EvaluateRates instances. */
-    public function getModels()
+    public function getTranslations()
     {
-        return new EvaluateModels($this->models);
+        return new EvaluateModels($this->translations);
     }
 
     #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         $fields = get_object_vars($this);
-        if (isset($fields['models'])) {
-            $fields['models'] = (object) $fields['models'];
+        if (isset($fields['translations'])) {
+            $fields['translations'] = (object) $fields['translations'];
         }
         return $fields;
     }
