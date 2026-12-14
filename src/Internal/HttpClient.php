@@ -332,6 +332,11 @@ class HttpClient
             }
             return $timeout;
         }
+        // Image translation with reasoning runs Lara Think; multipart sends the flag as the text "true".
+        if (($endpoint === '/v2/images/translate' || $endpoint === '/v2/images/translate-text')
+            && isset($body['reasoning']) && $body['reasoning'] === 'true') {
+            return 32 * 60;
+        }
         return 30;
     }
 

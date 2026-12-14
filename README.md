@@ -211,7 +211,7 @@ $result = $lara->translate("Hello", "en-US", "fr-FR", $options);
 
 #### HTTP timeouts
 
-A `Translator` instance allows 30 seconds for ordinary Lara API requests, 32 minutes for reasoning translations, and 45 minutes for a single-source evaluation request. Batch evaluations, including one-element arrays, have no total HTTP timeout by default. The connection timeout is 3 seconds. For reasoning translations with an explicit `timeoutInMillis`, the HTTP timeout is at least the server deadline rounded up to seconds plus 30 seconds.
+A `Translator` instance allows 30 seconds for ordinary Lara API requests, 32 minutes for reasoning translations (text, and image translation with `reasoning`), and 45 minutes for a single-source evaluation request. Batch evaluations, including one-element arrays, have no total HTTP timeout by default. The connection timeout is 3 seconds. For reasoning translations with an explicit `timeoutInMillis`, the HTTP timeout is at least the server deadline rounded up to seconds plus 30 seconds.
 
 Set `httpTimeoutSeconds` on `TranslatorOptions` to override the total HTTP timeout for that client, including batch evaluations. The override takes precedence even if it is shorter than the server deadline. Use `0` to disable the total timeout, or `null` to restore the defaults.
 
@@ -315,6 +315,20 @@ $options->setGlossaries(["gls_1A2b3C4d5E6f7G8h9I0jKl"]);  // Replace with actual
 
 $fileStream = $lara->documents->translate($filePath, "en-US", "fr-FR", $options);
 ```
+#### Document translation with reasoning
+
+Set `reasoning` to translate the document with Lara Think. `reasoningEffort` accepts `low`, `medium`, or `high`.
+Reasoning must be enabled. Omit the option to use the server default; the API
+validates the combination. Both `DocumentUploadOptions` and `DocumentTranslateOptions` accept these options.
+
+```php
+$options = new DocumentTranslateOptions([
+    'reasoning' => true,
+    'reasoningEffort' => 'high'
+]);
+$fileStream = $lara->documents->translate($filePath, "en-US", "fr-FR", $options);
+```
+
 ### Document translation with status monitoring
 #### Document upload
 ```php
@@ -415,6 +429,21 @@ if (!empty($paragraphs)) {
     fclose($output);
     fclose($renderedImage);
 }
+```
+
+Set `reasoning` to translate the image text with Lara Think, using the image as context. `reasoningEffort`
+accepts `low`, `medium`, or `high`. Reasoning must be enabled. Omit the option to use the server default;
+the API validates the combination. Both `ImageTranslationOptions` and `ImageTextTranslationOptions` accept
+these options, in the constructor or with `setReasoning()` and `setReasoningEffort()`.
+
+```php
+$reasonedImageStream = $lara->images->translate($imagePath, "en", "fr", new ImageTranslationOptions([
+    'reasoning' => true,
+    'reasoningEffort' => 'medium'
+]));
+$reasonedTextBlocks = $lara->images->translateText($imagePath, "en", "fr", new ImageTextTranslationOptions([
+    'reasoning' => true
+]));
 ```
 
 `renderTranslated($filePath, $source, $target, $paragraphs, $model = null, $noTrace = false)`

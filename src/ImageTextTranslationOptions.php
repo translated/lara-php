@@ -10,6 +10,8 @@ class ImageTextTranslationOptions
     private $noTrace = null;
     private $verbose = null;
     private $includeLayout = null;
+    private $reasoning = null;
+    private $reasoningEffort = null;
 
     public function __construct($options = [])
     {
@@ -25,6 +27,10 @@ class ImageTextTranslationOptions
             $this->setVerbose($options['verbose']);
         if (isset($options['includeLayout']))
             $this->setIncludeLayout($options['includeLayout']);
+        if (isset($options['reasoning']))
+            $this->setReasoning($options['reasoning']);
+        if (isset($options['reasoningEffort']))
+            $this->setReasoningEffort($options['reasoningEffort']);
     }
 
     /**
@@ -123,5 +129,37 @@ class ImageTextTranslationOptions
     public function getIncludeLayout()
     {
         return $this->includeLayout;
+    }
+
+    /**
+     * @param $reasoning bool|null
+     */
+    public function setReasoning($reasoning)
+    {
+        $this->reasoning = $reasoning;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function isReasoning()
+    {
+        return $this->reasoning;
+    }
+
+    /**
+     * Reasoning effort: "low", "medium", or "high". Requires reasoning=true.
+     * Pass null to use the server default. Validation is performed by the API.
+     * @param $reasoningEffort string|null
+     */
+    public function setReasoningEffort($reasoningEffort)
+    {
+        $this->reasoningEffort = $reasoningEffort;
+    }
+
+    /** @return string|null */
+    public function getReasoningEffort()
+    {
+        return $this->reasoningEffort;
     }
 }

@@ -12,6 +12,8 @@ class DocumentUploadOptions
     private $style = null;
     private $password = null;
     private $extractionParameters = null;
+    private $reasoning = null;
+    private $reasoningEffort = null;
 
     public function __construct($options = [])
     {
@@ -31,6 +33,10 @@ class DocumentUploadOptions
             $this->setPassword($options['password']);
         if (isset($options['extractionParameters']))
             $this->setExtractionParameters($options['extractionParameters']);
+        if (isset($options['reasoning']))
+            $this->setReasoning($options['reasoning']);
+        if (isset($options['reasoningEffort']))
+            $this->setReasoningEffort($options['reasoningEffort']);
     }
 
     /**
@@ -150,6 +156,38 @@ class DocumentUploadOptions
     }
 
     /**
+     * @param $reasoning bool|null
+     */
+    public function setReasoning($reasoning)
+    {
+        $this->reasoning = $reasoning;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function isReasoning()
+    {
+        return $this->reasoning;
+    }
+
+    /**
+     * Reasoning effort: "low", "medium", or "high". Requires reasoning=true.
+     * Pass null to use the server default. Validation is performed by the API.
+     * @param $reasoningEffort string|null
+     */
+    public function setReasoningEffort($reasoningEffort)
+    {
+        $this->reasoningEffort = $reasoningEffort;
+    }
+
+    /** @return string|null */
+    public function getReasoningEffort()
+    {
+        return $this->reasoningEffort;
+    }
+
+    /**
      * @return array
      */
     public function toParams() {
@@ -174,6 +212,12 @@ class DocumentUploadOptions
         }
         if ($this->extractionParameters) {
             $params['extraction_params'] = $this->extractionParameters->toParams();
+        }
+        if ($this->reasoning !== null) {
+            $params['reasoning'] = $this->reasoning;
+        }
+        if ($this->reasoningEffort !== null) {
+            $params['reasoning_effort'] = $this->reasoningEffort;
         }
         return $params;
     }

@@ -48,7 +48,10 @@ class Documents
 
         if ($options) {
             foreach ($options->toParams() as $key => $value) {
-                if ($value || ($key === 'styleguide_id' && $value !== null)) {
+                // Keep an explicit reasoning=false: the API treats it differently from an omitted value.
+                // Keep any explicit reasoning_effort, even "" or "0", so the API validates it as on images.
+                $keepWhenSet = ['styleguide_id', 'reasoning', 'reasoning_effort'];
+                if ($value || (in_array($key, $keepWhenSet, true) && $value !== null)) {
                     $data[$key] = $value;
                 }
             }
@@ -127,6 +130,10 @@ class Documents
                 $documentUploadOptions->setPassword($options->getPassword());
             if ($options->getExtractionParameters())
                 $documentUploadOptions->setExtractionParameters($options->getExtractionParameters());
+            if ($options->isReasoning() !== null)
+                $documentUploadOptions->setReasoning($options->isReasoning());
+            if ($options->getReasoningEffort() !== null)
+                $documentUploadOptions->setReasoningEffort($options->getReasoningEffort());
         }
 
         $documentDownloadOptions = new DocumentDownloadOptions();

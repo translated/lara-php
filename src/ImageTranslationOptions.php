@@ -10,6 +10,8 @@ class ImageTranslationOptions
     private $textRemoval = null;
     private $model = null;
     private $noTrace = null;
+    private $reasoning = null;
+    private $reasoningEffort = null;
 
     public function __construct($options = [])
     {
@@ -25,6 +27,10 @@ class ImageTranslationOptions
             $this->setModel($options['model']);
         if (isset($options['noTrace']))
             $this->setNoTrace($options['noTrace']);
+        if (isset($options['reasoning']))
+            $this->setReasoning($options['reasoning']);
+        if (isset($options['reasoningEffort']))
+            $this->setReasoningEffort($options['reasoningEffort']);
     }
 
     /**
@@ -122,5 +128,37 @@ class ImageTranslationOptions
     public function isNoTrace()
     {
         return $this->noTrace;
+    }
+
+    /**
+     * @param $reasoning bool|null
+     */
+    public function setReasoning($reasoning)
+    {
+        $this->reasoning = $reasoning;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function isReasoning()
+    {
+        return $this->reasoning;
+    }
+
+    /**
+     * Reasoning effort: "low", "medium", or "high". Requires reasoning=true.
+     * Pass null to use the server default. Validation is performed by the API.
+     * @param $reasoningEffort string|null
+     */
+    public function setReasoningEffort($reasoningEffort)
+    {
+        $this->reasoningEffort = $reasoningEffort;
+    }
+
+    /** @return string|null */
+    public function getReasoningEffort()
+    {
+        return $this->reasoningEffort;
     }
 }

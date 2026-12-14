@@ -40,6 +40,9 @@ class ImageTranslator
             if ($options->getStyle() !== null) $data["style"] = $options->getStyle();
             $model = $options->getModel() !== null ? $options->getModel() : $options->getTextRemoval();
             if ($model !== null) $data["model"] = $model;
+            // Multipart fields are text: curl would send true/false as "1"/"".
+            if ($options->isReasoning() !== null) $data["reasoning"] = json_encode($options->isReasoning());
+            if ($options->getReasoningEffort() !== null) $data["reasoning_effort"] = $options->getReasoningEffort();
             if ($options->isNoTrace()) $headers["X-No-Trace"] = "true";
         }
 
@@ -72,6 +75,9 @@ class ImageTranslator
             if ($options->getStyle() !== null) $data["style"] = $options->getStyle();
             if ($options->isVerbose() !== null) $data["verbose"] = json_encode($options->isVerbose());
             if ($options->getIncludeLayout() !== null) $data["include_layout"] = json_encode($options->getIncludeLayout());
+            // Multipart fields are text: curl would send true/false as "1"/"".
+            if ($options->isReasoning() !== null) $data["reasoning"] = json_encode($options->isReasoning());
+            if ($options->getReasoningEffort() !== null) $data["reasoning_effort"] = $options->getReasoningEffort();
             if ($options->isNoTrace()) $headers["X-No-Trace"] = "true";
         }
 
