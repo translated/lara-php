@@ -72,12 +72,21 @@ class AudioTranslator
 
     /**
      * @param $id string
+     * @param $options SubtitleDownloadOptions|null
      * @return resource
      * @throws LaraException
      */
-    public function download($id)
+    public function download($id, $options = null)
     {
-        $s3Url = S3DownloadParams::fromResponse($this->client->get("/v2/audio/$id/download-url"));
+        $data = null;
+        if ($options) {
+            $data = [];
+            foreach (array_filter($options->toParams()) as $key => $value) {
+                $data[$key] = $value;
+            }
+        }
+
+        $s3Url = S3DownloadParams::fromResponse($this->client->get("/v2/audio/$id/download-url", $data));
 
         return $this->s3Client->download($s3Url->getUrl());
     }

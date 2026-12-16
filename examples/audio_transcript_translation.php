@@ -8,6 +8,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
  * This example demonstrates:
  * - One-shot transcript translation
  * - Step-by-step transcript translation with status monitoring
+ * - Downloading the translated subtitles (SRT/VTT)
  */
 
 use Lara\LaraCredentials;
@@ -15,6 +16,7 @@ use Lara\Translator;
 use Lara\LaraException;
 use Lara\AudioStatus;
 use Lara\AudioTranscriptOptions;
+use Lara\SubtitleDownloadOptions;
 
 function main() {
     // All examples use environment variables for credentials:
@@ -100,8 +102,47 @@ function main() {
         }
 
         echo "Step-by-step transcript translation completed\n";
+
+        // Download the translated subtitles ("srt" or "vtt")
+        echo "\nStep 4: Downloading subtitles...\n";
+        $downloadOptions = new SubtitleDownloadOptions();
+        $downloadOptions->setOutputFormat('vtt');
+        $fileStream = $lara->audio->download($audio->getId(), $downloadOptions);
+
+        // Save subtitles - replace with your desired output path
+        $outputPath = __DIR__ . '/sample_audio_translated.vtt';
+        $outputFile = @fopen($outputPath, 'wb');
+        $saved = false;
+        try {
+            if ($outputFile === false) {
+                throw new RuntimeException("Cannot open " . basename($outputPath) . " for writing");
+            }
+            while (!feof($fileStream)) {
+                $chunk = fread($fileStream, 8192);
+                if ($chunk === false) {
+                    throw new RuntimeException("Failed to read the subtitles");
+                }
+                if (fwrite($outputFile, $chunk) !== strlen($chunk)) {
+                    throw new RuntimeException("Failed to write " . basename($outputPath));
+                }
+            }
+            $saved = true;
+        } finally {
+            if ($outputFile !== false) {
+                fclose($outputFile);
+                // Don't leave a truncated file behind
+                if (!$saved) {
+                    @unlink($outputPath);
+                }
+            }
+            fclose($fileStream);
+        }
+
+        echo "Subtitles saved to: " . basename($outputPath) . "\n";
     } catch (LaraException $e) {
         echo "Error in step-by-step process: " . $e->getMessage() . "\n";
+    } catch (RuntimeException $e) {
+        echo "Error saving subtitles: " . $e->getMessage() . "\n";
     }
 }
 
