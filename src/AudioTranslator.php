@@ -2,17 +2,14 @@
 
 namespace Lara;
 
-use Lara\Internal\S3Client;
-use Lara\Internal\S3DownloadParams;
-use Lara\Internal\S3UploadParams;
+use Lara\Internal\MediaTranslator;
 
 class AudioTranslator
 {
     /**
-     * @var Internal\HttpClient
+     * @var MediaTranslator
      */
-    private $client;
-    private $s3Client;
+    private $media;
     private $pollingInterval = 2;
 
     /**
@@ -20,8 +17,7 @@ class AudioTranslator
      */
     public function __construct($client)
     {
-        $this->client = $client;
-        $this->s3Client = new S3Client();
+        $this->media = new MediaTranslator($client, '/v2/audio', Audio::class);
     }
 
     /**
@@ -34,30 +30,7 @@ class AudioTranslator
      */
     public function upload($filepath, $source, $target, $options = null)
     {
-        $filename = basename($filepath);
-
-        $s3Upload = S3UploadParams::fromResponse($this->client->get('/v2/audio/upload-url', ['filename' => $filename]));
-
-        $this->s3Client->upload($s3Upload->getUrl(), $s3Upload->getFields(), $filepath);
-
-        $data = [
-            "source" => $source,
-            "target" => $target,
-            "s3key" => $s3Upload->getFields()['key']
-        ];
-        $headers = [];
-
-        if ($options) {
-            foreach ($options->toParams() as $key => $value) {
-                $data[$key] = $value;
-            }
-
-            if ($options->isNoTrace()) {
-                $headers['X-No-Trace'] = 'true';
-            }
-        }
-
-        return Audio::fromResponse($this->client->post("/v2/audio/translate", $data, null, $headers));
+        return $this->media->upload($filepath, $source, $target, $options);
     }
 
     /**
@@ -67,7 +40,7 @@ class AudioTranslator
      */
     public function status($id)
     {
-        return Audio::fromResponse($this->client->get("/v2/audio/$id"));
+        return $this->media->status($id);
     }
 
     /**
@@ -78,17 +51,7 @@ class AudioTranslator
      */
     public function download($id, $options = null)
     {
-        $data = null;
-        if ($options) {
-            $data = [];
-            foreach (array_filter($options->toParams()) as $key => $value) {
-                $data[$key] = $value;
-            }
-        }
-
-        $s3Url = S3DownloadParams::fromResponse($this->client->get("/v2/audio/$id/download-url", $data));
-
-        return $this->s3Client->download($s3Url->getUrl());
+        return $this->media->download($id, $options);
     }
 
     /**
@@ -132,30 +95,7 @@ class AudioTranslator
      */
     public function uploadForTranscription($filepath, $source, $target, $options = null)
     {
-        $filename = basename($filepath);
-
-        $s3Upload = S3UploadParams::fromResponse($this->client->get('/v2/audio/upload-url', ['filename' => $filename]));
-
-        $this->s3Client->upload($s3Upload->getUrl(), $s3Upload->getFields(), $filepath);
-
-        $data = [
-            "source" => $source,
-            "target" => $target,
-            "s3key" => $s3Upload->getFields()['key']
-        ];
-        $headers = [];
-
-        if ($options) {
-            foreach (array_filter($options->toParams()) as $key => $value) {
-                $data[$key] = $value;
-            }
-
-            if ($options->isNoTrace()) {
-                $headers['X-No-Trace'] = 'true';
-            }
-        }
-
-        return Audio::fromResponse($this->client->post("/v2/audio/translate-transcript", $data, null, $headers));
+        return $this->media->uploadForTranscription($filepath, $source, $target, $options);
     }
 
     /**
@@ -165,7 +105,7 @@ class AudioTranslator
      */
     public function getTranslatedTranscript($id)
     {
-        return AudioTextResult::fromResponse($this->client->get("/v2/audio/$id/translated-transcript"));
+        return $this->media->getTranslatedTranscript($id);
     }
 
     /**

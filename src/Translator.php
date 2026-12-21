@@ -40,6 +40,11 @@ class Translator
     public $audio;
 
     /**
+     * @var VideoTranslator
+     */
+    public $video;
+
+    /**
      * @param $auth AccessKey|AuthToken
      * @param $options TranslatorOptions | null
      * @throws LaraException
@@ -64,6 +69,7 @@ class Translator
         $this->glossaries = new Glossaries($this->client);
         $this->styleguides = new Styleguides($this->client);
         $this->audio = new AudioTranslator($this->client);
+        $this->video = new VideoTranslator($this->client);
         $this->images = new ImageTranslator($this->client);
     }
 

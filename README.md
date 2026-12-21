@@ -107,6 +107,17 @@ cd examples
 php image_translation.php
 ```
 
+### Video Transcript Translation
+- **[video_transcript_translation.php](examples/video_transcript_translation.php)** - Video transcription and subtitles
+  - Upload a video for transcription and poll its status
+  - Retrieve the translated transcript
+  - Download the translated subtitles as SRT or VTT
+
+```bash
+cd examples
+php video_transcript_translation.php
+```
+
 ### Translation Memory Management
 - **[memories_management.php](examples/memories_management.php)** - Memory management examples
   - Create, list, update, delete memories
@@ -466,6 +477,47 @@ The independent `verbose` option (or `setVerbose(true)`) requests memory and glo
 coordinate pairs (`[x, y]`). `ImageTextInfo` exposes direction (`ltr`, `rtl`, or `ttb`), text color, and
 background color through getters. Alignment is `left`, `center`, or `right`. The SDK serializes layout
 using the API's snake_case field names.
+
+### 🎬 Video Transcript Translation
+
+Supported video formats: `.mp4`, `.mov`, `.mkv`, `.avi`, `.m4v`, `.webm`. Videos support transcription and subtitles only.
+
+```php
+use Lara\AudioStatus;
+use Lara\AudioTranscriptOptions;
+use Lara\MediaTextResult;
+use Lara\MediaTextSegment;
+use Lara\SubtitleDownloadOptions;
+
+// Upload a video for transcription (options are optional)
+$video = $lara->video->uploadForTranscription("/path/to/video.mp4", "en-US", "de-DE", new AudioTranscriptOptions());
+
+// Poll until the transcript is translated
+while ($video->getStatus() !== AudioStatus::TRANSLATED && $video->getStatus() !== AudioStatus::ERROR) {
+    sleep(2);
+    $video = $lara->video->status($video->getId());
+}
+if ($video->getStatus() === AudioStatus::ERROR) {
+    throw new Exception("Video translation failed: " . $video->getErrorReason());
+}
+
+// Translated transcript with timed segments
+/** @var MediaTextResult $transcript */
+$transcript = $lara->video->getTranslatedTranscript($video->getId());
+/** @var MediaTextSegment $segment */
+foreach ($transcript->getSegments() as $segment) {
+    echo "[" . $segment->getStart() . " - " . $segment->getEnd() . "] " . $segment->getTranslation() . "\n";
+}
+
+// Subtitles: SRT by default, or pass the format explicitly
+$options = new SubtitleDownloadOptions();
+$options->setOutputFormat("vtt");
+$subtitles = $lara->video->download($video->getId(), $options);
+$output = fopen("subtitles.vtt", "wb");
+stream_copy_to_stream($subtitles, $output);
+fclose($output);
+fclose($subtitles);
+```
 
 ### 🧠 Memory Management
 
