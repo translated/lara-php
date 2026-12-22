@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} syntax check
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['5.6', 'latest']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint SDK source files
+        shell: bash
+        run: find src -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+
+  compatibility:
+    name: PHPCompatibility
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: latest
+          coverage: none
+          tools: composer:v2
+      - name: Install PHPCompatibility separately from the SDK
+        run: |
+          mkdir "$RUNNER_TEMP/phpcompatibility"
+          cd "$RUNNER_TEMP/phpcompatibility"
+          echo '{}' > composer.json
+          composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer require --no-interaction --no-progress phpcompatibility/php-compatibility:10.0.0-alpha3
+      - name: Check compatibility with the SDK's minimum PHP version
+        run: >-
+          "$RUNNER_TEMP/phpcompatibility/vendor/bin/phpcs"
+          -s --standard=PHPCompatibility --runtime-set testVersion 5.6 src
