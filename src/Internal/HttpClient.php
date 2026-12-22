@@ -60,7 +60,7 @@ class HttpClient
 
     public function __destruct()
     {
-        curl_close($this->curl);
+        unset($this->curl);
     }
 
     /**
@@ -245,6 +245,12 @@ class HttpClient
         return $queryString ? '?' . $queryString : '';
     }
 
+    private static function trimWhitespace($value)
+    {
+        // Use PHP 8.6's default trim() character set, including form feed, on all versions.
+        return trim($value, " \f\n\r\t\v\x00");
+    }
+
     /**
      * Parse a JSON line into a chunk with status and data
      * @param string $line JSON line to parse
@@ -252,7 +258,7 @@ class HttpClient
      */
     private function parseStreamChunk($line)
     {
-        $line = trim($line);
+        $line = self::trimWhitespace($line);
         if ($line === '') {
             return null;
         }
@@ -605,7 +611,7 @@ class HttpClient
                 } else {
                     $parts = explode(':', $header, 2);
                     if (count($parts) === 2) {
-                        $name = strtolower(trim($parts[0]));
+                        $name = strtolower(self::trimWhitespace($parts[0]));
                         $value = trim($parts[1], " \t\r\n");
                         $responseHeaders[$name] = isset($responseHeaders[$name])
                             ? $responseHeaders[$name] . ', ' . $value
@@ -882,7 +888,8 @@ class HttpClient
                 return $len;
             }
 
-            $responseHeaders[strtolower(trim($header[0]))] = trim($header[1]);
+            $name = strtolower(self::trimWhitespace($header[0]));
+            $responseHeaders[$name] = self::trimWhitespace($header[1]);
             return $len;
         };
 

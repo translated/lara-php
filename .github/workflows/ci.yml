@@ -43,7 +43,7 @@ jobs:
           echo '{}' > composer.json
           composer config allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
           composer require --no-interaction --no-progress phpcompatibility/php-compatibility:10.0.0-alpha3
-      - name: Check compatibility with the SDK's minimum PHP version
+      - name: Check compatibility with PHP 5.6 and later
         run: >-
           "$RUNNER_TEMP/phpcompatibility/vendor/bin/phpcs"
-          -s --standard=PHPCompatibility --runtime-set testVersion 5.6 src
+          -s --standard=PHPCompatibility --runtime-set testVersion 5.6- src

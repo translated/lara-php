@@ -91,9 +91,7 @@ class Translator
         $serverUrl = $options ? $options->getServerUrl() : 'https://api.laratranslate.com';
         $ch = curl_init($serverUrl . '/v2/auth/login-page');
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        $result = curl_exec($ch);
-        curl_close($ch);
-        return $result;
+        return curl_exec($ch);
     }
 
     /**
