@@ -1,6 +1,6 @@
 # Lara PHP SDK
 
-[![PHP Version](https://img.shields.io/badge/php-7.4+-blue.svg)](https://php.net)
+[![PHP Version](https://img.shields.io/badge/php-5.6+-blue.svg)](https://php.net)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 This SDK empowers you to build your own branded translation AI leveraging our translation fine-tuned language model. 
@@ -823,7 +823,7 @@ try {
 
 ## 📋 Requirements
 
-- PHP 7.4 or higher
+- PHP 5.6 or higher
 - Composer
 - Valid Lara API credentials
 
