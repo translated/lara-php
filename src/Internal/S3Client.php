@@ -17,7 +17,7 @@ class S3Client
 
     public function __destruct()
     {
-        curl_close($this->curl);
+        unset($this->curl);
     }
 
     public function upload($url, $fields, $file) {

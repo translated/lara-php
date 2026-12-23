@@ -13,7 +13,7 @@ class DetectResult implements \JsonSerializable
         return new DetectResult(
             $response["language"],
             $response["content_type"],
-            $response["predictions"] ?? []
+            isset($response["predictions"]) ? $response["predictions"] : []
         );
     }
 
